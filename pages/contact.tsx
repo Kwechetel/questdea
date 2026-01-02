@@ -182,12 +182,12 @@ export default function ContactPage() {
   const socialLinks = [
     {
       icon: <LinkedInIcon />,
-      href: "https://linkedin.com/company/lastte",
+      href: "https://www.linkedin.com/in/last-kwechete-82ab10a4",
       label: "LinkedIn",
     },
     {
       icon: <FacebookIcon />,
-      href: "https://facebook.com/lastte",
+      href: "https://www.facebook.com/lastte.inc",
       label: "Facebook",
     },
     {

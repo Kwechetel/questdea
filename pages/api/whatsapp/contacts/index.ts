@@ -4,6 +4,7 @@ import { authOptions } from "../../auth/[...nextauth]";
 import { prisma } from "@/lib/prisma";
 import { Role } from "@prisma/client";
 import { z } from "zod";
+import { verifyPermission, verifyAdminAccess } from "@/lib/api-auth";
 
 // Validation schema for contact
 const contactSchema = z.object({
@@ -13,21 +14,9 @@ const contactSchema = z.object({
   notes: z.string().optional().nullable(),
 });
 
-// Helper function to verify admin access
+// Helper function to verify admin access (for backward compatibility)
 async function verifyAdmin(req: NextApiRequest, res: NextApiResponse) {
-  const session = await getServerSession(req, res, authOptions);
-
-  if (!session) {
-    res.status(401).json({ message: "Unauthorized" });
-    return null;
-  }
-
-  if (session.user.role !== Role.ADMIN) {
-    res.status(403).json({ message: "Forbidden - Admin access required" });
-    return null;
-  }
-
-  return session;
+  return verifyAdminAccess(req, res);
 }
 
 // GET /api/whatsapp/contacts - Get all contacts (admin only)
@@ -37,7 +26,7 @@ export default async function handler(
   res: NextApiResponse
 ) {
   if (req.method === "GET") {
-    const session = await verifyAdmin(req, res);
+    const session = await verifyPermission(req, res, "canViewWhatsApp");
     if (!session) return;
 
     try {
@@ -69,7 +58,7 @@ export default async function handler(
   }
 
   if (req.method === "POST") {
-    const session = await verifyAdmin(req, res);
+    const session = await verifyPermission(req, res, "canManageWhatsApp");
     if (!session) return;
 
     try {

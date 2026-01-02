@@ -42,8 +42,10 @@ import {
   Delete as DeleteIcon,
   Edit as EditIcon,
   Close as CloseIcon,
+  Chat as ChatIcon,
 } from "@mui/icons-material";
 import { LeadStatus, Role } from "@prisma/client";
+import { hasPermission } from "@/lib/permissions";
 
 interface Lead {
   id: string;
@@ -92,10 +94,10 @@ export default function AdminLeadsPage() {
     }
 
     // Check role - JWT stores it as string
-    const isAdmin = String(session?.user?.role) === "ADMIN";
-    if (status === "authenticated" && isAdmin) {
+    const userRole = session?.user?.role as any;
+    if (status === "authenticated" && hasPermission(userRole, "canViewLeads")) {
       fetchLeads();
-    } else if (status === "authenticated" && !isAdmin) {
+    } else if (status === "authenticated" && !hasPermission(userRole, "canViewLeads")) {
       window.location.href = "/admin-access";
     }
   }, [status, session, router]);
@@ -206,6 +208,41 @@ export default function AdminLeadsPage() {
     handleMenuClose();
   };
 
+  // Format phone number: replace leading 0 with +263
+  const formatPhoneForWhatsApp = (phone: string | null): string | null => {
+    if (!phone) return null;
+    
+    // Remove all spaces and trim
+    let formatted = phone.replace(/\s+/g, "").trim();
+    
+    // If phone starts with 0, replace 0 with +263
+    if (formatted.startsWith("0")) {
+      formatted = "+263" + formatted.substring(1);
+    } else if (!formatted.startsWith("+")) {
+      // If phone doesn't start with + and doesn't start with 0, add +
+      formatted = "+" + formatted;
+    }
+    
+    return formatted;
+  };
+
+  const handleWhatsAppRedirect = (phone: string | null) => {
+    if (!phone) {
+      setSnackbar({
+        open: true,
+        message: "No phone number available for this lead",
+        severity: "error",
+      });
+      return;
+    }
+
+    const formattedPhone = formatPhoneForWhatsApp(phone);
+    if (formattedPhone) {
+      handleMenuClose();
+      router.push(`/admin/whatsapp-chat?phone=${encodeURIComponent(formattedPhone)}&from=leads`);
+    }
+  };
+
   const handleDeleteConfirm = async () => {
     if (!leadToDelete) return;
 
@@ -292,11 +329,11 @@ export default function AdminLeadsPage() {
   }
 
   // Check role - JWT stores it as string
-  const isAdmin = String(session?.user?.role) === "ADMIN";
-  if (!isAdmin) {
+  const userRole = session?.user?.role as any;
+  if (!hasPermission(userRole, "canViewLeads")) {
     return (
       <Container maxWidth="lg" sx={{ py: 8 }}>
-        <Alert severity="error">Access denied. Admin role required.</Alert>
+        <Alert severity="error">Access denied. You don't have permission to view leads.</Alert>
       </Container>
     );
   }
@@ -413,6 +450,12 @@ export default function AdminLeadsPage() {
                           <VisibilityIcon sx={{ mr: 1, fontSize: 18 }} />
                           View Details
                         </MenuItem>
+                        {lead.phone && (
+                          <MenuItem onClick={() => handleWhatsAppRedirect(lead.phone)}>
+                            <ChatIcon sx={{ mr: 1, fontSize: 18 }} />
+                            Reply via WhatsApp
+                          </MenuItem>
+                        )}
                         <MenuItem
                           onClick={() =>
                             handleUpdateStatus(lead.id, LeadStatus.CONTACTED)
@@ -563,6 +606,7 @@ export default function AdminLeadsPage() {
                 <Typography variant="subtitle2" color="text.secondary" gutterBottom>
                   Phone
                 </Typography>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                 <Typography variant="body1">
                   {selectedLead.phone ? (
                     <a
@@ -575,6 +619,18 @@ export default function AdminLeadsPage() {
                     "-"
                   )}
                 </Typography>
+                  {selectedLead.phone && (
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      startIcon={<ChatIcon />}
+                      onClick={() => handleWhatsAppRedirect(selectedLead.phone)}
+                      sx={{ ml: 1 }}
+                    >
+                      Reply via WhatsApp
+                    </Button>
+                  )}
+                </Box>
               </Box>
 
               {selectedLead.business && (

@@ -4,6 +4,8 @@ import { authOptions } from "../auth/[...nextauth]";
 import { prisma } from "@/lib/prisma";
 import { Role } from "@prisma/client";
 import { z } from "zod";
+import { verifyPermission } from "@/lib/api-auth";
+import { hasPermission } from "@/lib/permissions";
 
 // Validation schema for insight
 const insightSchema = z.object({
@@ -23,21 +25,9 @@ const insightSchema = z.object({
   published: z.boolean().default(true),
 });
 
-// Helper function to verify admin access
+// Helper function to verify admin access (for backward compatibility)
 async function verifyAdmin(req: NextApiRequest, res: NextApiResponse) {
-  const session = await getServerSession(req, res, authOptions);
-
-  if (!session) {
-    res.status(401).json({ message: "Unauthorized" });
-    return null;
-  }
-
-  if (session.user.role !== Role.ADMIN) {
-    res.status(403).json({ message: "Forbidden - Admin access required" });
-    return null;
-  }
-
-  return session;
+  return verifyPermission(req, res, "canCreateInsights");
 }
 
 // GET /api/insights - Get all insights (public if published, admin sees all)
@@ -49,13 +39,14 @@ export default async function handler(
     try {
       const { published, category } = req.query;
       const session = await getServerSession(req, res, authOptions);
-      const isAdmin = session?.user?.role === Role.ADMIN;
+      const userRole = session?.user?.role as Role;
+      const canViewAll = userRole && hasPermission(userRole, "canViewInsights");
 
       // Build where clause
       const where: any = {};
       
-      // If not admin, only show published
-      if (!isAdmin) {
+      // If user doesn't have view permission, only show published
+      if (!canViewAll) {
         where.published = true;
       } else if (published === "true") {
         where.published = true;

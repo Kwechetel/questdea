@@ -48,7 +48,18 @@ You'll need two important values:
 2. This is the number that will send messages
 3. For testing, you can use Meta's test numbers
 
-### 5. Add Environment Variables
+### 5. Get Your WhatsApp Business Account ID (WABA_ID)
+
+For profile picture updates and advanced features, you'll also need your WhatsApp Business Account ID:
+
+1. Go to [Meta Business Manager](https://business.facebook.com/)
+2. Navigate to **WhatsApp Manager** → **Phone Numbers**
+3. Click on your phone number
+4. In the URL or settings, you'll find your **WhatsApp Business Account ID** (WABA_ID)
+   - It looks like: `123456789012345`
+   - Alternatively, you can find it in the API response when making requests
+
+### 6. Add Environment Variables
 
 Add these to your `.env.local` file:
 
@@ -56,21 +67,24 @@ Add these to your `.env.local` file:
 # WhatsApp Cloud API Configuration
 WHATSAPP_PHONE_NUMBER_ID=your_phone_number_id_here
 WHATSAPP_ACCESS_TOKEN=your_access_token_here
+WHATSAPP_BUSINESS_ACCOUNT_ID=your_waba_id_here
 WHATSAPP_ADMIN_PHONE=+1234567890
 ```
 
 **Important:**
-- `WHATSAPP_PHONE_NUMBER_ID`: Your Phone Number ID from Meta
+- `WHATSAPP_PHONE_NUMBER_ID`: Your Phone Number ID from Meta (required for sending messages)
 - `WHATSAPP_ACCESS_TOKEN`: Your access token (permanent token for production)
+- `WHATSAPP_BUSINESS_ACCOUNT_ID`: Your WhatsApp Business Account ID (required for profile picture updates)
 - `WHATSAPP_ADMIN_PHONE`: The phone number where you want to receive notifications (include country code with +)
 
-### 6. Add to Vercel (Production)
+### 7. Add to Vercel (Production)
 
 1. Go to your Vercel project dashboard
 2. Navigate to **Settings** → **Environment Variables**
-3. Add all three WhatsApp variables:
+3. Add all four WhatsApp variables:
    - `WHATSAPP_PHONE_NUMBER_ID`
    - `WHATSAPP_ACCESS_TOKEN`
+   - `WHATSAPP_BUSINESS_ACCOUNT_ID`
    - `WHATSAPP_ADMIN_PHONE`
 4. Select environments: **Production**, **Preview**, **Development**
 5. Click **Save**

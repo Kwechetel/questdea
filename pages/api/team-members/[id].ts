@@ -4,6 +4,7 @@ import { authOptions } from "../auth/[...nextauth]";
 import { prisma } from "@/lib/prisma";
 import { Role } from "@prisma/client";
 import { z } from "zod";
+import { verifyPermission } from "@/lib/api-auth";
 
 // Validation schema for team member update
 const updateTeamMemberSchema = z.object({
@@ -16,21 +17,9 @@ const updateTeamMemberSchema = z.object({
   order: z.number().int().optional(),
 });
 
-// Helper function to verify admin access
+// Helper function to verify admin access (for backward compatibility)
 async function verifyAdmin(req: NextApiRequest, res: NextApiResponse) {
-  const session = await getServerSession(req, res, authOptions);
-
-  if (!session) {
-    res.status(401).json({ message: "Unauthorized" });
-    return null;
-  }
-
-  if (session.user.role !== Role.ADMIN) {
-    res.status(403).json({ message: "Forbidden - Admin access required" });
-    return null;
-  }
-
-  return session;
+  return verifyPermission(req, res, "canManageTeamMembers");
 }
 
 export default async function handler(

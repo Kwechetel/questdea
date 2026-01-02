@@ -9,9 +9,9 @@ interface PricingCardProps {
   features: string[];
   color: string;
   colorDark: string;
-  deliverables?: string;
-  bestFor: string;
-  outcome: string;
+  deliverables?: string | null;
+  bestFor?: string | null;
+  outcome?: string | null;
 }
 
 const PricingCard: React.FC<PricingCardProps> = ({
@@ -174,9 +174,17 @@ const PricingCard: React.FC<PricingCardProps> = ({
               <br />
             </>
           )}
-          <b>Best for:</b> {bestFor}
-          <br />
-          <b>Outcome:</b> {outcome}
+          {bestFor && (
+            <>
+              <b>Best for:</b> {bestFor}
+              <br />
+            </>
+          )}
+          {outcome && (
+            <>
+              <b>Outcome:</b> {outcome}
+            </>
+          )}
         </Typography>
       </Box>
     </Card>

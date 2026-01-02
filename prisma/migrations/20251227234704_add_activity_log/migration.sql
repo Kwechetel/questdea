@@ -1,0 +1,27 @@
+-- CreateEnum
+CREATE TYPE "ActivityType" AS ENUM ('USER_LOGIN', 'USER_LOGOUT', 'USER_CREATED', 'USER_UPDATED', 'USER_DELETED', 'LEAD_CREATED', 'LEAD_UPDATED', 'LEAD_DELETED', 'LEAD_STATUS_CHANGED', 'CASE_STUDY_CREATED', 'CASE_STUDY_UPDATED', 'CASE_STUDY_DELETED', 'CASE_STUDY_PUBLISHED', 'CASE_STUDY_UNPUBLISHED', 'INSIGHT_CREATED', 'INSIGHT_UPDATED', 'INSIGHT_DELETED', 'INSIGHT_PUBLISHED', 'INSIGHT_UNPUBLISHED', 'TEAM_MEMBER_CREATED', 'TEAM_MEMBER_UPDATED', 'TEAM_MEMBER_DELETED', 'WHATSAPP_MESSAGE_SENT', 'WHATSAPP_MESSAGE_EDITED', 'WHATSAPP_CONTACT_ARCHIVED', 'WHATSAPP_CONTACT_UNARCHIVED', 'WHATSAPP_CONTACT_PINNED', 'WHATSAPP_CONTACT_UNPINNED', 'SETTINGS_UPDATED', 'BACKUP_CREATED', 'BACKUP_DELETED', 'PASSWORD_CHANGED');
+
+-- CreateTable
+CREATE TABLE "activity_logs" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT,
+    "userName" TEXT,
+    "userEmail" TEXT,
+    "activityType" "ActivityType" NOT NULL,
+    "description" TEXT NOT NULL,
+    "metadata" TEXT,
+    "ipAddress" TEXT,
+    "userAgent" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "activity_logs_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE INDEX "activity_logs_userId_idx" ON "activity_logs"("userId");
+
+-- CreateIndex
+CREATE INDEX "activity_logs_activityType_idx" ON "activity_logs"("activityType");
+
+-- CreateIndex
+CREATE INDEX "activity_logs_createdAt_idx" ON "activity_logs"("createdAt");

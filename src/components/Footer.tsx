@@ -1,13 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useTransition } from "react";
-import { useSession } from "next-auth/react";
+import React from "react";
 import {
   Box,
   Container,
   Typography,
   IconButton,
-  Button,
   useTheme,
   useMediaQuery,
   SvgIcon,
@@ -15,6 +13,7 @@ import {
   Grid,
 } from "@mui/material";
 import LinkedInIcon from "@mui/icons-material/LinkedIn";
+import FacebookIcon from "@mui/icons-material/Facebook";
 import logo from "../assets/logo.png";
 import Link from "next/link";
 
@@ -29,16 +28,6 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const { data: session } = useSession();
-  const [isMounted, setIsMounted] = useState(false);
-  const [isPending, startTransition] = useTransition();
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  // Only use session data after mount to prevent hydration mismatches
-  const isAuthenticated = isMounted && !!session;
 
   return (
     <Box
@@ -64,7 +53,7 @@ const Footer = () => {
                 }
                 alt="LASTTE Logo"
                 style={{
-                  height: isMobile ? 36 : 44,
+                  height: isMobile ? 28 : 30,
                   marginRight: 12,
                 }}
               />
@@ -98,7 +87,7 @@ const Footer = () => {
             <Box sx={{ display: "flex", gap: 1 }}>
               <IconButton
                 component="a"
-                href="https://x.com"
+                href="https://x.com/LASTTE_INC"
                 target="_blank"
                 rel="noopener noreferrer"
                 sx={{
@@ -117,7 +106,7 @@ const Footer = () => {
               </IconButton>
               <IconButton
                 component="a"
-                href="https://linkedin.com"
+                href="https://www.linkedin.com/in/last-kwechete-82ab10a4"
                 target="_blank"
                 rel="noopener noreferrer"
                 sx={{
@@ -133,6 +122,25 @@ const Footer = () => {
                 size="small"
               >
                 <LinkedInIcon fontSize="small" />
+              </IconButton>
+              <IconButton
+                component="a"
+                href="https://www.facebook.com/lastte.inc"
+                target="_blank"
+                rel="noopener noreferrer"
+                sx={{
+                  color: "rgba(255,255,255,0.7)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  "&:hover": {
+                    color: "#FFD580",
+                    borderColor: "#FFD580",
+                    backgroundColor: "rgba(255,213,128,0.1)",
+                  },
+                  transition: "all 0.3s ease",
+                }}
+                size="small"
+              >
+                <FacebookIcon fontSize="small" />
               </IconButton>
             </Box>
           </Grid>
@@ -238,29 +246,6 @@ const Footer = () => {
               >
                 Contact
               </Link>
-              {!isAuthenticated && (
-                <Button
-                  component={Link}
-                  href="/admin-access"
-                  variant="text"
-                  size="small"
-                  sx={{
-                    color: "rgba(255,255,255,0.5)",
-                    fontSize: isMobile ? "0.75rem" : "0.8rem",
-                    textTransform: "none",
-                    padding: "4px 8px",
-                    minWidth: "auto",
-                    opacity: 0.6,
-                    "&:hover": {
-                      color: "rgba(255,255,255,0.7)",
-                      backgroundColor: "rgba(255,255,255,0.05)",
-                      opacity: 0.8,
-                    },
-                  }}
-                >
-                  Admin
-                </Button>
-              )}
             </Box>
           </Grid>
 
@@ -299,7 +284,7 @@ const Footer = () => {
                     transition: "color 0.3s ease",
                   }}
                 >
-                  hello@lastte.com
+                  info@lastte.com
                 </Box>
               </Typography>
             </Box>
@@ -328,15 +313,58 @@ const Footer = () => {
           >
             © {currentYear} LASTTE. All rights reserved.
           </Typography>
-          <Typography
-            variant="body2"
+          <Box
             sx={{
-              color: "rgba(255,255,255,0.5)",
-              fontSize: isMobile ? "0.75rem" : "0.875rem",
+              display: "flex",
+              gap: 2,
+              alignItems: "center",
+              flexWrap: "wrap",
             }}
           >
-            Built with clarity, reliability, and purpose.
-          </Typography>
+            <Link
+              href="/privacy-policy"
+              style={{
+                textDecoration: "none",
+                color: "rgba(255,255,255,0.5)",
+                fontSize: isMobile ? "0.75rem" : "0.875rem",
+                transition: "color 0.3s ease",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = "#FFD580";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = "rgba(255,255,255,0.5)";
+              }}
+            >
+              Privacy Policy
+            </Link>
+            <Box
+              component="span"
+              sx={{
+                color: "rgba(255,255,255,0.3)",
+                fontSize: isMobile ? "0.75rem" : "0.875rem",
+              }}
+            >
+              |
+            </Box>
+            <Link
+              href="/terms-of-service"
+              style={{
+                textDecoration: "none",
+                color: "rgba(255,255,255,0.5)",
+                fontSize: isMobile ? "0.75rem" : "0.875rem",
+                transition: "color 0.3s ease",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = "#FFD580";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = "rgba(255,255,255,0.5)";
+              }}
+            >
+              Terms of Service
+            </Link>
+          </Box>
         </Box>
       </Container>
     </Box>

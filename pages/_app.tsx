@@ -7,11 +7,15 @@ import {
   CssBaseline,
   useTheme,
   useMediaQuery,
+  Box,
+  CircularProgress,
 } from "@mui/material";
 import { createTheme } from "@mui/material/styles";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Navbar from "../src/components/Navbar";
 import Footer from "../src/components/Footer";
+import PageViewTracker from "../src/components/PageViewTracker";
+import AdminNotificationBell from "../src/components/AdminNotificationBell";
 import "../src/index.css";
 import Link from "next/link";
 
@@ -64,29 +68,175 @@ function MyApp({ Component, pageProps }: AppProps) {
     <SessionProvider session={pageProps.session}>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <div className="flex flex-col min-h-screen">
-          <Navbar />
-          <MediaQueryWrapper>
+        <MaintenanceModeWrapper>
+          <ConditionalLayout>
             <Component {...pageProps} />
-          </MediaQueryWrapper>
-          <ConditionalFooter />
-        </div>
+          </ConditionalLayout>
+        </MaintenanceModeWrapper>
         <SpeedInsights />
       </ThemeProvider>
     </SessionProvider>
   );
 }
 
-// Conditionally render Footer - hide on admin pages
+// Conditionally render layout (navbar, footer) based on current page
+function ConditionalLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const isMaintenancePage = router.pathname === "/maintenance";
+
+  // Maintenance page should be standalone (no navbar/footer)
+  if (isMaintenancePage) {
+    return <>{children}</>;
+  }
+
+  // All other pages get the normal layout
+  return (
+    <div className="flex flex-col min-h-screen">
+      <Navbar />
+      <MediaQueryWrapper>
+        {children}
+      </MediaQueryWrapper>
+      <ConditionalFooter />
+      <ConditionalNotificationBell />
+      <PageViewTracker />
+    </div>
+  );
+}
+
+// Conditionally render Footer - hide on admin pages and login pages
 function ConditionalFooter() {
   const router = useRouter();
   const isAdminPage = router.pathname?.startsWith("/admin");
+  const isLoginPage = router.pathname === "/admin-access" || router.pathname === "/client-login";
   
-  if (isAdminPage) {
+  if (isAdminPage || isLoginPage) {
     return null;
   }
   
   return <Footer />;
+}
+
+// Conditionally render Notification Bell - show only on admin pages
+function ConditionalNotificationBell() {
+  const router = useRouter();
+  const isAdminPage = router.pathname?.startsWith("/admin");
+  const isLoginPage = router.pathname === "/admin-access" || router.pathname === "/client-login";
+  
+  if (isAdminPage && !isLoginPage) {
+    return <AdminNotificationBell />;
+  }
+  
+  return null;
+}
+
+// Maintenance mode wrapper - checks if maintenance is enabled and redirects accordingly
+function MaintenanceModeWrapper({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const { data: session, status } = useSession();
+  const [isMaintenanceMode, setIsMaintenanceMode] = useState<boolean | null>(null);
+  const [isChecking, setIsChecking] = useState(true);
+
+  useEffect(() => {
+    const checkMaintenanceMode = async () => {
+      // Always allow access to maintenance page itself
+      if (router.pathname === "/maintenance") {
+        setIsChecking(false);
+        return;
+      }
+
+      // Always allow access to admin routes (admins need to be able to turn off maintenance)
+      const isAdminRoute = router.pathname?.startsWith("/admin");
+      if (isAdminRoute) {
+        setIsChecking(false);
+        return;
+      }
+
+      // Always allow access to admin-access page (for login)
+      if (router.pathname === "/admin-access") {
+        setIsChecking(false);
+        return;
+      }
+
+      // Always allow access to API routes
+      if (router.pathname?.startsWith("/api")) {
+        setIsChecking(false);
+        return;
+      }
+
+      // Wait for session to load if checking root route
+      const isRootRoute = router.pathname === "/";
+      if (isRootRoute && status === "loading") {
+        return; // Wait for session to load
+      }
+
+      try {
+        const response = await fetch("/api/maintenance/status");
+        const data = await response.json();
+        setIsMaintenanceMode(data.maintenanceMode === true);
+
+        // If maintenance mode is enabled
+        if (data.maintenanceMode === true) {
+          // For root route, only allow admin access
+          if (isRootRoute) {
+            const userRole = session?.user?.role as string | undefined;
+            const hasAdminAccess = userRole && userRole !== "CLIENT";
+            
+            // If not an admin, redirect to maintenance page
+            if (!hasAdminAccess) {
+              router.replace("/maintenance");
+            }
+          } else {
+            // For all other routes, redirect to maintenance page
+            router.replace("/maintenance");
+          }
+        }
+      } catch (error) {
+        console.error("Error checking maintenance mode:", error);
+        // On error, assume maintenance mode is off
+        setIsMaintenanceMode(false);
+      } finally {
+        setIsChecking(false);
+      }
+    };
+
+    checkMaintenanceMode();
+  }, [router.pathname, router, status, session]);
+
+  // Show loading state while checking
+  if (isChecking) {
+    return (
+      <Box
+        sx={{
+          minHeight: "100vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          bgcolor: "#0a0a0f",
+        }}
+      >
+        <CircularProgress sx={{ color: "#FF9900" }} />
+      </Box>
+    );
+  }
+
+  // If maintenance mode is enabled and not on admin/maintenance page, check root route access
+  if (isMaintenanceMode === true && !router.pathname?.startsWith("/admin") && router.pathname !== "/maintenance") {
+    // For root route, only allow if user is admin
+    if (router.pathname === "/") {
+      const userRole = session?.user?.role as string | undefined;
+      const hasAdminAccess = userRole && userRole !== "CLIENT";
+      
+      // If not an admin, don't render (redirect will happen)
+      if (!hasAdminAccess) {
+        return null;
+      }
+    } else {
+      // For all other routes, don't render (redirect will happen)
+      return null;
+    }
+  }
+
+  return <>{children}</>;
 }
 
 // Wrapper component to handle media queries after mount to prevent hydration issues

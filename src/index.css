@@ -50,4 +50,110 @@ h1, h2, h3, h4, h5, h6 {
 
 .card {
   @apply bg-white rounded-lg shadow-md p-6;
+}
+
+/* ==================== GLOBAL SCROLLBAR STYLES ==================== */
+/* Modern, consistent scrollbar design across the application */
+
+/* Global scrollbar styles */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 153, 0, 0.3) rgba(0, 0, 0, 0.1);
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(255, 153, 0, 0.4) 0%, rgba(255, 213, 128, 0.4) 100%);
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  transition: all 0.2s ease;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(255, 153, 0, 0.6) 0%, rgba(255, 213, 128, 0.6) 100%);
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, rgba(255, 153, 0, 0.8) 0%, rgba(255, 213, 128, 0.8) 100%);
+  background-clip: padding-box;
+}
+
+/* Dark theme scrollbars */
+.dark-scrollbar,
+[data-theme="dark"] *,
+.bg-dark * {
+  scrollbar-color: rgba(255, 153, 0, 0.3) rgba(26, 26, 36, 0.5);
+}
+
+.dark-scrollbar::-webkit-scrollbar-track,
+[data-theme="dark"] *::-webkit-scrollbar-track,
+.bg-dark *::-webkit-scrollbar-track {
+  background: rgba(26, 26, 36, 0.5);
+}
+
+.dark-scrollbar::-webkit-scrollbar-thumb,
+[data-theme="dark"] *::-webkit-scrollbar-thumb,
+.bg-dark *::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(255, 153, 0, 0.4) 0%, rgba(255, 213, 128, 0.4) 100%);
+}
+
+.dark-scrollbar::-webkit-scrollbar-thumb:hover,
+[data-theme="dark"] *::-webkit-scrollbar-thumb:hover,
+.bg-dark *::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(255, 153, 0, 0.6) 0%, rgba(255, 213, 128, 0.6) 100%);
+}
+
+/* Thin scrollbars for compact areas */
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 153, 0, 0.3) transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 153, 0, 0.3);
+  border-radius: 3px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 153, 0, 0.5);
+}
+
+/* Horizontal scrollbars */
+.horizontal-scrollbar::-webkit-scrollbar {
+  height: 8px;
+  width: auto;
+}
+
+.horizontal-scrollbar::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+}
+
+.horizontal-scrollbar::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #FF9900 0%, #FFD580 100%);
+  border-radius: 10px;
+}
+
+.horizontal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(90deg, #FF9900 0%, #FF9900 100%);
 } 

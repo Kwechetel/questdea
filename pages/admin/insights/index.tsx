@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
+import { hasPermission } from "@/lib/permissions";
 import {
   Container,
   Typography,
@@ -70,8 +71,8 @@ export default function AdminInsightsPage() {
       return;
     }
 
-    const isAdmin = String(session?.user?.role) === "ADMIN";
-    if (status === "authenticated" && !isAdmin) {
+    const userRole = session?.user?.role as any;
+    if (status === "authenticated" && !hasPermission(userRole, "canViewInsights")) {
       window.location.href = "/admin-access";
       return;
     }
@@ -184,11 +185,11 @@ export default function AdminInsightsPage() {
     return null;
   }
 
-  const isAdmin = String(session?.user?.role) === "ADMIN";
-  if (!isAdmin) {
+  const userRole = session?.user?.role as any;
+  if (!hasPermission(userRole, "canViewInsights")) {
     return (
       <Container maxWidth="lg" sx={{ py: 8 }}>
-        <Alert severity="error">Access denied. Admin role required.</Alert>
+        <Alert severity="error">Access denied. You don't have permission to view insights.</Alert>
       </Container>
     );
   }

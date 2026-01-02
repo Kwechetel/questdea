@@ -11,8 +11,11 @@ datasource db {
 }
 
 enum Role {
-  ADMIN
-  CLIENT
+  ADMIN // Full access to all admin features
+  MODERATOR // Can manage content (case studies, insights, team members)
+  EDITOR // Can create/edit content but not delete
+  VIEWER // Read-only access to admin dashboard
+  CLIENT // Client portal access only
 }
 
 enum LeadStatus {
@@ -23,13 +26,15 @@ enum LeadStatus {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  passwordHash String
-  role         Role     @default(CLIENT)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id               String    @id @default(cuid())
+  name             String
+  email            String    @unique
+  phone            String?
+  passwordHash     String
+  passwordChangedAt DateTime? // Timestamp when password was last changed (null for old users)
+  role             Role      @default(CLIENT)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   // Relations
   client Client?
@@ -60,7 +65,7 @@ model Client {
   createdAt   DateTime @default(now())
 
   // Relations
-  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   projects Project[]
 
   @@map("clients")
@@ -150,37 +155,169 @@ enum MessageType {
 }
 
 model WhatsAppMessage {
-  id          String          @id @default(cuid())
-  messageId   String          @unique // WhatsApp message ID
-  from        String          // Client's phone number
-  to          String          // Business phone number
-  text        String?         @db.Text
-  type        MessageType     @default(TEXT)
-  direction   MessageDirection
-  status      MessageStatus?  // For outgoing messages
-  mediaUrl    String?         // For media messages
-  timestamp   DateTime        @default(now()) // WhatsApp timestamp
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  id        String           @id @default(cuid())
+  messageId String           @unique // WhatsApp message ID
+  from      String // Client's phone number
+  to        String // Business phone number
+  text      String?          @db.Text
+  type      MessageType      @default(TEXT)
+  direction MessageDirection
+  status    MessageStatus? // For outgoing messages
+  mediaUrl  String? // For media messages
+  source    String? // "widget_client", "admin", "whatsapp" - tracks where message originated
+  timestamp DateTime         @default(now()) // WhatsApp timestamp
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
 
   @@index([from])
   @@index([timestamp])
+  @@index([source])
   @@map("whatsapp_messages")
 }
 
 model WhatsAppContact {
-  id          String   @id @default(cuid())
-  phoneNumber String   @unique // Phone number in international format
-  name        String   // Contact name
-  email       String?  // Optional email
-  notes       String?  @db.Text // Optional notes
-  isPinned    Boolean  @default(false) // Pin conversation to top
-  lastReadAt  DateTime? // Last time messages were read
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id            String    @id @default(cuid())
+  phoneNumber   String    @unique // Phone number in international format
+  name          String // Contact name
+  email         String? // Optional email
+  notes         String?   @db.Text // Optional notes
+  isPinned      Boolean   @default(false) // Pin conversation to top
+  isArchived    Boolean   @default(false) // Archive conversation
+  lastReadAt    DateTime? // Last time messages were read
+  lastMessageAt DateTime? // Last time a message was sent/received with this contact
+  source        String?   @default("whatsapp") // "whatsapp" or "widget" - identifies conversation source
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   @@index([phoneNumber])
   @@index([isPinned])
+  @@index([isArchived])
+  @@index([source])
   @@map("whatsapp_contacts")
 }
 
+model Setting {
+  key         String   @id
+  value       String   @db.Text
+  description String?
+  updatedAt   DateTime @updatedAt
+  updatedBy   String? // User ID who last updated
+
+  @@map("settings")
+}
+
+model PricingTier {
+  id          String   @id @default(cuid())
+  tierNumber  Int      @unique // 1-5 to preserve the 5 tiers
+  title       String
+  price       String   @db.Text // Can contain HTML like "From $300 – $800"
+  description String
+  features    String[] // Array of feature strings
+  color       String   @default("#FF9900") // Hex color for the tier
+  colorDark   String   @default("#FF9900") // Darker shade
+  deliverables String? // Optional deliverables text
+  bestFor     String? // Optional "best for" text
+  outcome     String? // Optional outcome text
+  isActive    Boolean  @default(true) // Show/hide tier
+  order       Int      @default(0) // For custom ordering
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([tierNumber])
+  @@index([isActive])
+  @@index([order])
+  @@map("pricing_tiers")
+}
+
+model AdditionalService {
+  id            String   @id @default(cuid())
+  title         String
+  price         String   @db.Text // Can contain HTML like "From $500 – $2,000"
+  description   String
+  features      String[] // Array of feature strings
+  deliverables String?  @db.Text // Optional deliverables text
+  bestFor       String?  @db.Text // Optional "best for" text
+  outcome       String?  @db.Text // Optional outcome text
+  icon          String?  // Optional icon emoji or icon name
+  color         String   @default("#8B5CF6") // Hex color for the service card
+  colorDark     String   @default("#7C3AED") // Darker shade
+  isActive      Boolean  @default(true) // Show/hide service
+  order         Int      @default(0) // For custom ordering
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([isActive])
+  @@index([order])
+  @@map("additional_services")
+}
+
+model PageView {
+  id           String   @id @default(cuid())
+  path         String // Page path (e.g., "/", "/about", "/work")
+  referrer     String? // Referrer URL
+  userAgent    String? // User agent string
+  ipAddress    String? // IP address (hashed for privacy)
+  country      String? // Country code (optional, from IP geolocation)
+  isNewVisitor Boolean  @default(true) // Track if this is a new visitor
+  sessionId    String? // Session identifier for tracking unique sessions
+  createdAt    DateTime @default(now())
+
+  @@index([path])
+  @@index([createdAt])
+  @@index([isNewVisitor])
+  @@map("page_views")
+}
+
+enum ActivityType {
+  USER_LOGIN
+  USER_LOGOUT
+  USER_CREATED
+  USER_UPDATED
+  USER_DELETED
+  LEAD_CREATED
+  LEAD_UPDATED
+  LEAD_DELETED
+  LEAD_STATUS_CHANGED
+  CASE_STUDY_CREATED
+  CASE_STUDY_UPDATED
+  CASE_STUDY_DELETED
+  CASE_STUDY_PUBLISHED
+  CASE_STUDY_UNPUBLISHED
+  INSIGHT_CREATED
+  INSIGHT_UPDATED
+  INSIGHT_DELETED
+  INSIGHT_PUBLISHED
+  INSIGHT_UNPUBLISHED
+  TEAM_MEMBER_CREATED
+  TEAM_MEMBER_UPDATED
+  TEAM_MEMBER_DELETED
+  WHATSAPP_MESSAGE_SENT
+  WHATSAPP_MESSAGE_EDITED
+  WHATSAPP_CONTACT_ARCHIVED
+  WHATSAPP_CONTACT_UNARCHIVED
+  WHATSAPP_CONTACT_PINNED
+  WHATSAPP_CONTACT_UNPINNED
+  WHATSAPP_CONTACT_UPDATED
+  SETTINGS_UPDATED
+  BACKUP_CREATED
+  BACKUP_DELETED
+  PASSWORD_CHANGED
+}
+
+model ActivityLog {
+  id           String       @id @default(cuid())
+  userId       String? // User who performed the action
+  userName     String? // User name (cached for historical reference)
+  userEmail    String? // User email (cached for historical reference)
+  activityType ActivityType // Type of activity
+  description  String       @db.Text // Human-readable description
+  metadata     String?      @db.Text // JSON string for additional data
+  ipAddress    String? // IP address of the user
+  userAgent    String? // User agent string
+  createdAt    DateTime     @default(now())
+
+  @@index([userId])
+  @@index([activityType])
+  @@index([createdAt])
+  @@map("activity_logs")
+}

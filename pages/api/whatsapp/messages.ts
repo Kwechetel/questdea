@@ -1,10 +1,11 @@
 import { NextApiRequest, NextApiResponse } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
-import { prisma } from "@/lib/prisma";
+import { prisma, withRetry } from "@/lib/prisma";
 import { Role } from "@prisma/client";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
 import { z } from "zod";
+import { verifyPermission, verifyAdminAccess } from "@/lib/api-auth";
 
 // Validation schema
 const sendMessageSchema = z.object({
@@ -18,16 +19,9 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  // Verify admin access
-  const session = await getServerSession(req, res, authOptions);
-
-  if (!session) {
-    return res.status(401).json({ message: "Unauthorized" });
-  }
-
-  if (session.user.role !== Role.ADMIN) {
-    return res.status(403).json({ message: "Forbidden - Admin access required" });
-  }
+  // Verify user has WhatsApp access (any admin role)
+  const session = await verifyAdminAccess(req, res);
+  if (!session) return;
 
   // GET - Fetch messages for a conversation
   if (req.method === "GET") {
@@ -59,17 +53,34 @@ export default async function handler(
       // Try to match with different phone number formats
       let messages: any[] = [];
       try {
-        messages = await prisma.whatsAppMessage.findMany({
-          where: {
-            OR: [
-              // Incoming messages - try all variations
-              ...phoneVariations.map(phoneVar => ({ from: phoneVar })),
-              // Outgoing messages - try all variations
-              ...phoneVariations.map(phoneVar => ({ to: phoneVar })),
-            ],
-          },
-          orderBy: { timestamp: "asc" },
-        });
+        messages = await withRetry(async () => {
+          // Normalize the phone number for consistent matching
+          const normalizedQueryPhone = normalizedPhone.startsWith("+") 
+            ? normalizedPhone 
+            : `+${normalizedPhone}`;
+          
+          // Remove + for comparison if needed
+          const phoneWithoutPlus = normalizedQueryPhone.replace(/^\+/, "");
+          
+          return await prisma.whatsAppMessage.findMany({
+            where: {
+              OR: [
+                // Incoming messages - user sent to us
+                { from: normalizedQueryPhone },
+                { from: phoneWithoutPlus },
+                { from: `+${phoneWithoutPlus}` },
+                // Outgoing messages - we sent to user
+                { to: normalizedQueryPhone },
+                { to: phoneWithoutPlus },
+                { to: `+${phoneWithoutPlus}` },
+                // Also try the original variations
+                ...phoneVariations.map(phoneVar => ({ from: phoneVar })),
+                ...phoneVariations.map(phoneVar => ({ to: phoneVar })),
+              ],
+            },
+            orderBy: { timestamp: "asc" },
+          });
+        }, 3, 500);
       } catch (dbError: any) {
         // Handle database connection errors
         if (dbError.code === "P1001" || dbError.message?.includes("Can't reach database server")) {
@@ -111,8 +122,11 @@ export default async function handler(
     }
   }
 
-  // POST - Send a message
+  // POST - Send a message (requires canManageWhatsApp permission)
   if (req.method === "POST") {
+    const sendSession = await verifyPermission(req, res, "canManageWhatsApp");
+    if (!sendSession) return;
+    
     try {
       const validationResult = sendMessageSchema.safeParse(req.body);
 
@@ -125,8 +139,15 @@ export default async function handler(
 
       const { to, message } = validationResult.data;
 
+      // Get admin's first name from session
+      const adminName = sendSession.user?.name || "Admin";
+      const adminFirstName = adminName.split(" ")[0]; // Extract first name
+      
+      // Add admin's first name at the bottom of the message
+      const messageWithName = `${message}\n^${adminFirstName}`;
+
       // Send message via WhatsApp API
-      const result = await sendWhatsAppMessage(to, message);
+      const result = await sendWhatsAppMessage(to, messageWithName);
 
       if (!result.success) {
         return res.status(500).json({
@@ -144,10 +165,11 @@ export default async function handler(
               messageId: result.messageId || `outgoing_${Date.now()}`,
               from: process.env.WHATSAPP_PHONE_NUMBER_ID || "",
               to,
-              text: message,
+              text: messageWithName, // Save message with admin name
               type: "TEXT",
               direction: "OUTGOING",
               status: "SENT",
+              source: "admin", // Mark as sent from admin dashboard
             },
           });
           console.log("✅ Message saved to database:", savedMessage.id);

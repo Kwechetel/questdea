@@ -13,8 +13,12 @@ import {
   CircularProgress,
   useTheme,
   useMediaQuery,
+  InputAdornment,
+  IconButton,
 } from "@mui/material";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 
 export default function AdminAccessPage() {
   const router = useRouter();
@@ -23,6 +27,7 @@ export default function AdminAccessPage() {
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
@@ -55,7 +60,11 @@ export default function AdminAccessPage() {
       return;
     }
 
-    if (status === "authenticated" && session?.user?.role === "ADMIN") {
+    // Check if user has any admin access (not CLIENT)
+    const userRole = session?.user?.role as any;
+    const hasAdminAccess = userRole && userRole !== "CLIENT";
+    
+    if (status === "authenticated" && hasAdminAccess) {
       setCheckingSession(false);
       // Use callbackUrl if available, otherwise default to /admin
       const callbackUrl = getCallbackUrl();
@@ -188,12 +197,31 @@ export default function AdminAccessPage() {
             <TextField
               fullWidth
               label="Password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
               sx={{ mb: 3 }}
               autoComplete="current-password"
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      aria-label="toggle password visibility"
+                      onClick={() => setShowPassword(!showPassword)}
+                      edge="end"
+                      sx={{
+                        color: "text.secondary",
+                        "&:hover": {
+                          bgcolor: "rgba(0, 0, 0, 0.04)",
+                        },
+                      }}
+                    >
+                      {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
             />
             <Button
               type="submit"

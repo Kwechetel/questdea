@@ -4,6 +4,8 @@ import { authOptions } from "../auth/[...nextauth]";
 import { prisma } from "@/lib/prisma";
 import { Role } from "@prisma/client";
 import { z } from "zod";
+import { verifyPermission } from "@/lib/api-auth";
+import { hasPermission } from "@/lib/permissions";
 
 // Validation schema for insight update
 const updateInsightSchema = z.object({
@@ -24,21 +26,9 @@ const updateInsightSchema = z.object({
   published: z.boolean().optional(),
 });
 
-// Helper function to verify admin access
+// Helper function to verify admin access (for backward compatibility)
 async function verifyAdmin(req: NextApiRequest, res: NextApiResponse) {
-  const session = await getServerSession(req, res, authOptions);
-
-  if (!session) {
-    res.status(401).json({ message: "Unauthorized" });
-    return null;
-  }
-
-  if (session.user.role !== Role.ADMIN) {
-    res.status(403).json({ message: "Forbidden - Admin access required" });
-    return null;
-  }
-
-  return session;
+  return verifyPermission(req, res, "canEditInsights");
 }
 
 export default async function handler(
@@ -62,11 +52,12 @@ export default async function handler(
         return res.status(404).json({ message: "Insight not found" });
       }
 
-      // Check if published or admin
+      // Check if published or user has view permission
       const session = await getServerSession(req, res, authOptions);
-      const isAdmin = session?.user?.role === Role.ADMIN;
+      const userRole = session?.user?.role as Role;
+      const canViewAll = userRole && hasPermission(userRole, "canViewInsights");
 
-      if (!insight.published && !isAdmin) {
+      if (!insight.published && !canViewAll) {
         return res.status(404).json({ message: "Insight not found" });
       }
 
@@ -146,9 +137,9 @@ export default async function handler(
     }
   }
 
-  // DELETE /api/insights/[id] - Delete insight (admin only)
+  // DELETE /api/insights/[id] - Delete insight
   if (req.method === "DELETE") {
-    const session = await verifyAdmin(req, res);
+    const session = await verifyPermission(req, res, "canDeleteInsights");
     if (!session) return;
 
     try {

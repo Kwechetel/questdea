@@ -1,4 +1,9 @@
 {
-  "framework": "nextjs"
+  "crons": [{
+    "path": "/api/cron/backup",
+    "schedule": "00 12 * * *"
+  }],
+  "git": {
+    "ignoreCommand": "node scripts/check-deployment.js"
+  }
 }
-

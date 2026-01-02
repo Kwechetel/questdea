@@ -4,27 +4,16 @@ import { authOptions } from "../auth/[...nextauth]";
 import { prisma } from "@/lib/prisma";
 import { Role, LeadStatus } from "@prisma/client";
 import { z } from "zod";
+import { verifyPermission } from "@/lib/api-auth";
 
 // Validation schema for status update
 const updateStatusSchema = z.object({
   status: z.enum(["NEW", "CONTACTED", "WON", "LOST"]),
 });
 
-// Helper function to verify admin access
+// Helper function to verify admin access (for backward compatibility)
 async function verifyAdmin(req: NextApiRequest, res: NextApiResponse) {
-  const session = await getServerSession(req, res, authOptions);
-
-  if (!session) {
-    res.status(401).json({ message: "Unauthorized" });
-    return null;
-  }
-
-  if (session.user.role !== Role.ADMIN) {
-    res.status(403).json({ message: "Forbidden - Admin access required" });
-    return null;
-  }
-
-  return session;
+  return verifyPermission(req, res, "canViewLeads");
 }
 
 // GET /api/leads/[id] - Get single lead
@@ -57,6 +46,9 @@ export default async function handler(
 
     // PATCH /api/leads/[id] - Update lead status
     if (req.method === "PATCH") {
+      const session = await verifyPermission(req, res, "canManageLeads");
+      if (!session) return;
+      
       const validationResult = updateStatusSchema.safeParse(req.body);
 
       if (!validationResult.success) {
@@ -81,6 +73,9 @@ export default async function handler(
 
     // DELETE /api/leads/[id] - Delete lead
     if (req.method === "DELETE") {
+      const session = await verifyPermission(req, res, "canManageLeads");
+      if (!session) return;
+      
       // Check if lead exists
       const lead = await prisma.lead.findUnique({
         where: { id },

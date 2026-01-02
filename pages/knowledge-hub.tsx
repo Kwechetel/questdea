@@ -27,7 +27,7 @@ import PodcastsIcon from "@mui/icons-material/Podcasts";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import PersonIcon from "@mui/icons-material/Person";
 import StarIcon from "@mui/icons-material/Star";
-import shopImage from "../src/assets/shop.png";
+import shopImage from "../src/assets/logo.png";
 
 // Sample data for different resource types
 const courses = [

@@ -663,15 +663,36 @@ const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
 
       if (fullView && particle.category && starColor) {
         // Ensure starColor is a hex color and convert opacity to hex
-        const hexColor = starColor.startsWith("#")
-          ? starColor
-          : `#${starColor}`;
-        const opacityHex60 = Math.floor(particle.opacity * 0.6 * 255)
-          .toString(16)
-          .padStart(2, "0");
-        const opacityHex30 = Math.floor(particle.opacity * 0.3 * 255)
-          .toString(16)
-          .padStart(2, "0");
+        let hexColor: string;
+        
+        if (starColor.startsWith("rgba") || starColor.startsWith("rgb")) {
+          // If it's rgba/rgb, extract RGB values and convert to hex
+          const rgbaMatch = starColor.match(/\d+/g);
+          if (rgbaMatch && rgbaMatch.length >= 3) {
+            const r = parseInt(rgbaMatch[0]).toString(16).padStart(2, "0");
+            const g = parseInt(rgbaMatch[1]).toString(16).padStart(2, "0");
+            const b = parseInt(rgbaMatch[2]).toString(16).padStart(2, "0");
+            hexColor = `#${r}${g}${b}`;
+          } else {
+            hexColor = "#FFFFFF"; // Fallback to white
+          }
+        } else if (starColor.startsWith("#")) {
+          // Remove any existing alpha channel (8-digit hex) - keep only 6 hex digits
+          hexColor = starColor.length === 9 ? starColor.slice(0, 7) : starColor;
+          // Ensure it's exactly 7 chars (# + 6 hex digits)
+          if (hexColor.length !== 7) {
+            hexColor = "#FFFFFF"; // Fallback to white
+          }
+        } else {
+          hexColor = `#${starColor}`.slice(0, 7); // Ensure max 7 chars (# + 6 hex)
+        }
+        
+        // Clamp opacity values to ensure they're between 0-255
+        const opacityValue60 = Math.min(255, Math.max(0, Math.floor(particle.opacity * 0.6 * 255)));
+        const opacityValue30 = Math.min(255, Math.max(0, Math.floor(particle.opacity * 0.3 * 255)));
+        
+        const opacityHex60 = opacityValue60.toString(16).padStart(2, "0").slice(0, 2);
+        const opacityHex30 = opacityValue30.toString(16).padStart(2, "0").slice(0, 2);
 
         gradient.addColorStop(0, `${hexColor}${opacityHex60}`);
         gradient.addColorStop(0.3, `${hexColor}${opacityHex30}`);
@@ -706,15 +727,36 @@ const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
 
       if (fullView && particle.category && starColor) {
         // Ensure starColor is a hex color and convert opacity to hex
-        const hexColor = starColor.startsWith("#")
-          ? starColor
-          : `#${starColor}`;
-        const opacityHex80 = Math.floor(particle.opacity * 0.8 * 255)
-          .toString(16)
-          .padStart(2, "0");
-        const opacityHex40 = Math.floor(particle.opacity * 0.4 * 255)
-          .toString(16)
-          .padStart(2, "0");
+        let hexColor: string;
+        
+        if (starColor.startsWith("rgba") || starColor.startsWith("rgb")) {
+          // If it's rgba/rgb, extract RGB values and convert to hex
+          const rgbaMatch = starColor.match(/\d+/g);
+          if (rgbaMatch && rgbaMatch.length >= 3) {
+            const r = parseInt(rgbaMatch[0]).toString(16).padStart(2, "0");
+            const g = parseInt(rgbaMatch[1]).toString(16).padStart(2, "0");
+            const b = parseInt(rgbaMatch[2]).toString(16).padStart(2, "0");
+            hexColor = `#${r}${g}${b}`;
+          } else {
+            hexColor = "#FFFFFF"; // Fallback to white
+          }
+        } else if (starColor.startsWith("#")) {
+          // Remove any existing alpha channel (8-digit hex) - keep only 6 hex digits
+          hexColor = starColor.length === 9 ? starColor.slice(0, 7) : starColor;
+          // Ensure it's exactly 7 chars (# + 6 hex digits)
+          if (hexColor.length !== 7) {
+            hexColor = "#FFFFFF"; // Fallback to white
+          }
+        } else {
+          hexColor = `#${starColor}`.slice(0, 7); // Ensure max 7 chars (# + 6 hex)
+        }
+        
+        // Clamp opacity values to ensure they're between 0-255
+        const opacityValue80 = Math.min(255, Math.max(0, Math.floor(particle.opacity * 0.8 * 255)));
+        const opacityValue40 = Math.min(255, Math.max(0, Math.floor(particle.opacity * 0.4 * 255)));
+        
+        const opacityHex80 = opacityValue80.toString(16).padStart(2, "0").slice(0, 2);
+        const opacityHex40 = opacityValue40.toString(16).padStart(2, "0").slice(0, 2);
 
         middleGradient.addColorStop(0, `${hexColor}${opacityHex80}`);
         middleGradient.addColorStop(0.5, `${hexColor}${opacityHex40}`);
@@ -748,15 +790,36 @@ const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
 
       if (fullView && particle.category && starColor) {
         // Ensure starColor is a hex color and convert opacity to hex
-        const hexColor = starColor.startsWith("#")
-          ? starColor
-          : `#${starColor}`;
-        const opacityHex = Math.floor(particle.opacity * 255)
-          .toString(16)
-          .padStart(2, "0");
-        const opacityHex70 = Math.floor(particle.opacity * 0.7 * 255)
-          .toString(16)
-          .padStart(2, "0");
+        let hexColor: string;
+        
+        if (starColor.startsWith("rgba") || starColor.startsWith("rgb")) {
+          // If it's rgba/rgb, extract RGB values and convert to hex
+          const rgbaMatch = starColor.match(/\d+/g);
+          if (rgbaMatch && rgbaMatch.length >= 3) {
+            const r = parseInt(rgbaMatch[0]).toString(16).padStart(2, "0");
+            const g = parseInt(rgbaMatch[1]).toString(16).padStart(2, "0");
+            const b = parseInt(rgbaMatch[2]).toString(16).padStart(2, "0");
+            hexColor = `#${r}${g}${b}`;
+          } else {
+            hexColor = "#FFFFFF"; // Fallback to white
+          }
+        } else if (starColor.startsWith("#")) {
+          // Remove any existing alpha channel (8-digit hex)
+          hexColor = starColor.length === 9 ? starColor.slice(0, 7) : starColor;
+          // Ensure it's exactly 6 digits (no #)
+          if (hexColor.length !== 7) {
+            hexColor = "#FFFFFF"; // Fallback to white
+          }
+        } else {
+          hexColor = `#${starColor}`.slice(0, 7); // Ensure max 7 chars (# + 6 hex)
+        }
+        
+        // Clamp opacity values to ensure they're between 0-255
+        const opacityValue = Math.min(255, Math.max(0, Math.floor(particle.opacity * 255)));
+        const opacityValue70 = Math.min(255, Math.max(0, Math.floor(particle.opacity * 0.7 * 255)));
+        
+        const opacityHex = opacityValue.toString(16).padStart(2, "0").slice(0, 2);
+        const opacityHex70 = opacityValue70.toString(16).padStart(2, "0").slice(0, 2);
 
         coreGradient.addColorStop(0, `${hexColor}${opacityHex}`);
         coreGradient.addColorStop(0.7, `${hexColor}${opacityHex70}`);
@@ -790,11 +853,15 @@ const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
         ctx.beginPath();
         ctx.arc(particle.x, particle.y, currentRadius, 0, Math.PI * 2);
         ctx.strokeStyle = particle.category
-          ? `${categoryColors[particle.category as CategoryType]}${Math.floor(
-              particle.opacity * 255
-            )
-              .toString(16)
-              .padStart(2, "0")}`
+          ? (() => {
+              const colorRaw = categoryColors[particle.category as CategoryType];
+              const color = colorRaw.startsWith("#")
+                ? (colorRaw.length === 9 ? colorRaw.slice(0, 7) : colorRaw.length === 7 ? colorRaw : "#FFFFFF")
+                : `#${colorRaw}`.slice(0, 7);
+              const opacityValue = Math.min(255, Math.max(0, Math.floor(particle.opacity * 255)));
+              const opacityHex = opacityValue.toString(16).padStart(2, "0").slice(0, 2);
+              return `${color}${opacityHex}`;
+            })()
           : `rgba(255, 255, 255, ${particle.opacity})`;
         ctx.lineWidth = 3;
         ctx.stroke();
@@ -813,22 +880,24 @@ const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
 
         // Use category colors for connections in fullView mode
         if (fullView && p1.category && p2.category) {
-          const color1 = categoryColors[p1.category as CategoryType];
-          const color2 = categoryColors[p2.category as CategoryType];
+          const color1Raw = categoryColors[p1.category as CategoryType];
+          const color2Raw = categoryColors[p2.category as CategoryType];
+          
+          // Ensure colors are valid 6-digit hex (remove alpha if present)
+          const color1 = color1Raw.startsWith("#") 
+            ? (color1Raw.length === 9 ? color1Raw.slice(0, 7) : color1Raw.length === 7 ? color1Raw : "#FFFFFF")
+            : `#${color1Raw}`.slice(0, 7);
+          const color2 = color2Raw.startsWith("#")
+            ? (color2Raw.length === 9 ? color2Raw.slice(0, 7) : color2Raw.length === 7 ? color2Raw : "#FFFFFF")
+            : `#${color2Raw}`.slice(0, 7);
+          
           // Create gradient between the two colors
           const gradient = ctx.createLinearGradient(p1.x, p1.y, p2.x, p2.y);
-          gradient.addColorStop(
-            0,
-            `${color1}${Math.floor(opacity * 255)
-              .toString(16)
-              .padStart(2, "0")}`
-          );
-          gradient.addColorStop(
-            1,
-            `${color2}${Math.floor(opacity * 255)
-              .toString(16)
-              .padStart(2, "0")}`
-          );
+          // Clamp opacity value to ensure it's between 0-255
+          const opacityValue = Math.min(255, Math.max(0, Math.floor(opacity * 255)));
+          const opacityHex = opacityValue.toString(16).padStart(2, "0").slice(0, 2);
+          gradient.addColorStop(0, `${color1}${opacityHex}`);
+          gradient.addColorStop(1, `${color2}${opacityHex}`);
           ctx.strokeStyle = gradient;
         } else {
           ctx.strokeStyle = `rgba(255, 255, 255, ${opacity})`;

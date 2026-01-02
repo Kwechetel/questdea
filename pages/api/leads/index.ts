@@ -59,21 +59,13 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  // Handle GET requests (admin only - for fetching leads)
+  // Handle GET requests (requires canViewLeads permission)
   if (req.method === "GET") {
-    const { getServerSession } = await import("next-auth");
-    const { authOptions } = await import("../auth/[...nextauth]");
-    const { Role, LeadStatus } = await import("@prisma/client");
+    const { verifyPermission } = await import("@/lib/api-auth");
+    const { LeadStatus } = await import("@prisma/client");
 
-    const session = await getServerSession(req, res, authOptions);
-
-    if (!session) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-
-    if (session.user.role !== Role.ADMIN) {
-      return res.status(403).json({ message: "Forbidden" });
-    }
+    const session = await verifyPermission(req, res, "canViewLeads");
+    if (!session) return;
 
     try {
       const { status } = req.query;

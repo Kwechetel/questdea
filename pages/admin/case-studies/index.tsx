@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { hasPermission } from "@/lib/permissions";
 import {
   Container,
   Typography,
@@ -76,11 +77,11 @@ export default function AdminCaseStudiesPage() {
       return;
     }
 
-    // Check role - JWT stores it as string
-    const isAdmin = String(session?.user?.role) === "ADMIN";
-    if (status === "authenticated" && isAdmin) {
+    // Check permissions
+    const userRole = session?.user?.role as any;
+    if (status === "authenticated" && hasPermission(userRole, "canViewCaseStudies")) {
       fetchCaseStudies();
-    } else if (status === "authenticated" && !isAdmin) {
+    } else if (status === "authenticated" && !hasPermission(userRole, "canViewCaseStudies")) {
       window.location.href = "/admin-access";
     }
   }, [status, session, router]);
@@ -216,12 +217,12 @@ export default function AdminCaseStudiesPage() {
     return null;
   }
 
-  // Check role - JWT stores it as string
-  const isAdmin = String(session?.user?.role) === "ADMIN";
-  if (!isAdmin) {
+  // Check permissions
+  const userRole = session?.user?.role as any;
+  if (!hasPermission(userRole, "canViewCaseStudies")) {
     return (
       <Container maxWidth="lg" sx={{ py: 8 }}>
-        <Alert severity="error">Access denied. Admin role required.</Alert>
+        <Alert severity="error">Access denied. You don't have permission to view case studies.</Alert>
       </Container>
     );
   }

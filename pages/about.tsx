@@ -81,11 +81,11 @@ const services = [
 ];
 
 const leader = {
-  name: "Last Kwechete",
-  role: "Digital Systems Architect, Full-Stack Engineer, and Startup Builder",
-  image: "https://source.unsplash.com/random/200x200?portrait1",
-  description:
-    "Last designs, builds, and deploys end-to-end digital systems — combining business strategy, system architecture, UX/UI, full-stack development, infrastructure, and deployment to turn ideas into scalable, production-ready products. He works architecture-first, focusing on clarity, long-term reliability, and systems that grow with businesses rather than rushed builds that break over time. Last is the founder of LASTTE, a digital systems studio dedicated to building technology that lasts and helping startups move from concept to real, operating products. In simple terms: Last Kwechete is someone who takes ideas seriously — and turns them into real systems, real products, and real businesses.",
+    name: "Last Kwechete",
+    role: "Digital Systems Architect, Full-Stack Engineer, and Startup Builder",
+    image: "https://source.unsplash.com/random/200x200?portrait1",
+    description:
+      "Last designs, builds, and deploys end-to-end digital systems — combining business strategy, system architecture, UX/UI, full-stack development, infrastructure, and deployment to turn ideas into scalable, production-ready products. He works architecture-first, focusing on clarity, long-term reliability, and systems that grow with businesses rather than rushed builds that break over time. Last is the founder of LASTTE, a digital systems studio dedicated to building technology that lasts and helping startups move from concept to real, operating products. In simple terms: Last Kwechete is someone who takes ideas seriously — and turns them into real systems, real products, and real businesses.",
   socialLinks: {
     facebook: "https://www.facebook.com/kwechetel",
     linkedin: "https://www.linkedin.com/in/last-kwechete-82ab10a4/",
@@ -658,138 +658,138 @@ export default function AboutPage() {
           </Typography>
           <Grid container spacing={4} justifyContent="center">
             <Grid item xs={12} md={10} lg={8}>
-              <Card
-                sx={{
-                  background: "rgba(255, 255, 255, 0.05)",
-                  backdropFilter: "blur(20px)",
-                  border: "1px solid rgba(255, 213, 128, 0.2)",
-                  borderRadius: "24px",
-                  overflow: "hidden",
-                  boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
-                  transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
-                  "&:hover": {
-                    transform: "translateY(-8px)",
-                    boxShadow: "0 16px 48px rgba(255, 153, 0, 0.2)",
-                    border: "1px solid rgba(255, 213, 128, 0.4)",
-                  },
-                }}
-              >
-                <CardContent sx={{ p: { xs: 4, md: 6 } }}>
-                  <Box
-                    sx={{
-                      display: "flex",
-                      flexDirection: { xs: "column", md: "row" },
-                      alignItems: { xs: "center", md: "flex-start" },
-                      gap: { xs: 3, md: 4 },
-                    }}
-                  >
+                <Card
+                  sx={{
+                    background: "rgba(255, 255, 255, 0.05)",
+                    backdropFilter: "blur(20px)",
+                    border: "1px solid rgba(255, 213, 128, 0.2)",
+                    borderRadius: "24px",
+                    overflow: "hidden",
+                    boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
+                    transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
+                    "&:hover": {
+                      transform: "translateY(-8px)",
+                      boxShadow: "0 16px 48px rgba(255, 153, 0, 0.2)",
+                      border: "1px solid rgba(255, 213, 128, 0.4)",
+                    },
+                  }}
+                >
+                  <CardContent sx={{ p: { xs: 4, md: 6 } }}>
                     <Box
                       sx={{
-                        position: "relative",
-                        flexShrink: 0,
+                        display: "flex",
+                        flexDirection: { xs: "column", md: "row" },
+                        alignItems: { xs: "center", md: "flex-start" },
+                        gap: { xs: 3, md: 4 },
                       }}
                     >
                       <Box
                         sx={{
-                          position: "absolute",
-                          top: "50%",
-                          left: "50%",
-                          transform: "translate(-50%, -50%)",
-                          width: { xs: 140, md: 160 },
-                          height: { xs: 140, md: 160 },
-                          borderRadius: "50%",
-                          background:
-                            "radial-gradient(circle, rgba(255, 153, 0, 0.3) 0%, transparent 70%)",
-                          filter: "blur(20px)",
-                          zIndex: 0,
+                          position: "relative",
+                          flexShrink: 0,
                         }}
-                      />
-                      <Avatar
+                      >
+                        <Box
+                          sx={{
+                            position: "absolute",
+                            top: "50%",
+                            left: "50%",
+                            transform: "translate(-50%, -50%)",
+                            width: { xs: 140, md: 160 },
+                            height: { xs: 140, md: 160 },
+                            borderRadius: "50%",
+                            background:
+                              "radial-gradient(circle, rgba(255, 153, 0, 0.3) 0%, transparent 70%)",
+                            filter: "blur(20px)",
+                            zIndex: 0,
+                          }}
+                        />
+                        <Avatar
                         src={leader.image}
                         alt={leader.name}
-                        sx={{
-                          width: { xs: 140, md: 160 },
-                          height: { xs: 140, md: 160 },
-                          border: "4px solid rgba(255, 213, 128, 0.5)",
-                          boxShadow:
-                            "0 8px 32px rgba(255, 153, 0, 0.3), inset 0 0 40px rgba(255, 213, 128, 0.1)",
-                          position: "relative",
-                          zIndex: 1,
-                          transition: "all 0.3s ease",
-                          "&:hover": {
-                            transform: "scale(1.05)",
-                            border: "4px solid rgba(255, 213, 128, 0.8)",
+                          sx={{
+                            width: { xs: 140, md: 160 },
+                            height: { xs: 140, md: 160 },
+                            border: "4px solid rgba(255, 213, 128, 0.5)",
                             boxShadow:
-                              "0 12px 48px rgba(255, 153, 0, 0.4), inset 0 0 60px rgba(255, 213, 128, 0.2)",
-                          },
-                        }}
-                      />
-                    </Box>
+                              "0 8px 32px rgba(255, 153, 0, 0.3), inset 0 0 40px rgba(255, 213, 128, 0.1)",
+                            position: "relative",
+                            zIndex: 1,
+                            transition: "all 0.3s ease",
+                            "&:hover": {
+                              transform: "scale(1.05)",
+                              border: "4px solid rgba(255, 213, 128, 0.8)",
+                              boxShadow:
+                                "0 12px 48px rgba(255, 153, 0, 0.4), inset 0 0 60px rgba(255, 213, 128, 0.2)",
+                            },
+                          }}
+                        />
+                      </Box>
 
-                    <Box
-                      sx={{
-                        flex: 1,
-                        textAlign: { xs: "center", md: "left" },
-                      }}
-                    >
-                      <Typography
-                        variant="h4"
-                        sx={{
-                          color: "#FFD580",
-                          fontWeight: 700,
-                          mb: 1.5,
-                          fontSize: { xs: "1.5rem", md: "2rem" },
-                          textShadow: "0 2px 8px rgba(0,0,0,0.3)",
-                        }}
-                      >
-                        {leader.name}
-                      </Typography>
                       <Box
                         sx={{
-                          display: "flex",
-                          flexWrap: "wrap",
-                          gap: 1,
-                          justifyContent: { xs: "center", md: "flex-start" },
-                          mb: 3,
+                          flex: 1,
+                          textAlign: { xs: "center", md: "left" },
                         }}
                       >
+                        <Typography
+                          variant="h4"
+                          sx={{
+                            color: "#FFD580",
+                            fontWeight: 700,
+                            mb: 1.5,
+                            fontSize: { xs: "1.5rem", md: "2rem" },
+                            textShadow: "0 2px 8px rgba(0,0,0,0.3)",
+                          }}
+                        >
+                        {leader.name}
+                        </Typography>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            gap: 1,
+                            justifyContent: { xs: "center", md: "flex-start" },
+                            mb: 3,
+                          }}
+                        >
                         {leader.role.split(", ").map((role, index) => (
-                          <Box
-                            key={index}
-                            sx={{
-                              px: 2,
-                              py: 0.75,
-                              background: "rgba(255, 153, 0, 0.15)",
-                              border: "1px solid rgba(255, 213, 128, 0.3)",
-                              borderRadius: "20px",
-                              backdropFilter: "blur(10px)",
-                            }}
-                          >
-                            <Typography
-                              variant="body2"
+                            <Box
+                              key={index}
                               sx={{
-                                color: "#FFD580",
-                                fontWeight: 600,
-                                fontSize: { xs: "0.75rem", md: "0.875rem" },
+                                px: 2,
+                                py: 0.75,
+                                background: "rgba(255, 153, 0, 0.15)",
+                                border: "1px solid rgba(255, 213, 128, 0.3)",
+                                borderRadius: "20px",
+                                backdropFilter: "blur(10px)",
                               }}
                             >
-                              {role}
-                            </Typography>
-                          </Box>
-                        ))}
-                      </Box>
-                      <Typography
-                        variant="body1"
-                        sx={{
-                          color: "rgba(255, 255, 255, 0.85)",
-                          lineHeight: 1.8,
-                          fontSize: { xs: "0.95rem", md: "1.05rem" },
-                          fontWeight: 300,
-                          mb: 3,
-                        }}
-                      >
+                              <Typography
+                                variant="body2"
+                                sx={{
+                                  color: "#FFD580",
+                                  fontWeight: 600,
+                                  fontSize: { xs: "0.75rem", md: "0.875rem" },
+                                }}
+                              >
+                                {role}
+                              </Typography>
+                            </Box>
+                          ))}
+                        </Box>
+                        <Typography
+                          variant="body1"
+                          sx={{
+                            color: "rgba(255, 255, 255, 0.85)",
+                            lineHeight: 1.8,
+                            fontSize: { xs: "0.95rem", md: "1.05rem" },
+                            fontWeight: 300,
+                            mb: 3,
+                          }}
+                        >
                         {leader.description}
-                      </Typography>
+                        </Typography>
                       {leader.socialLinks && (
                         <Box
                           sx={{
@@ -799,54 +799,54 @@ export default function AboutPage() {
                           }}
                         >
                           {leader.socialLinks.facebook && (
-                            <IconButton
-                              component="a"
+                          <IconButton
+                            component="a"
                               href={leader.socialLinks.facebook}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              sx={{
-                                color: "#FFD580",
-                                border: "1px solid rgba(255, 213, 128, 0.3)",
-                                "&:hover": {
-                                  color: "#FF9900",
-                                  border: "1px solid rgba(255, 153, 0, 0.5)",
-                                  backgroundColor: "rgba(255, 153, 0, 0.1)",
-                                  transform: "translateY(-2px)",
-                                },
-                                transition: "all 0.3s ease",
-                              }}
-                            >
-                              <FacebookIcon />
-                            </IconButton>
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            sx={{
+                              color: "#FFD580",
+                              border: "1px solid rgba(255, 213, 128, 0.3)",
+                              "&:hover": {
+                                color: "#FF9900",
+                                border: "1px solid rgba(255, 153, 0, 0.5)",
+                                backgroundColor: "rgba(255, 153, 0, 0.1)",
+                                transform: "translateY(-2px)",
+                              },
+                              transition: "all 0.3s ease",
+                            }}
+                          >
+                            <FacebookIcon />
+                          </IconButton>
                           )}
                           {leader.socialLinks.linkedin && (
-                            <IconButton
-                              component="a"
+                          <IconButton
+                            component="a"
                               href={leader.socialLinks.linkedin}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              sx={{
-                                color: "#FFD580",
-                                border: "1px solid rgba(255, 213, 128, 0.3)",
-                                "&:hover": {
-                                  color: "#FF9900",
-                                  border: "1px solid rgba(255, 153, 0, 0.5)",
-                                  backgroundColor: "rgba(255, 153, 0, 0.1)",
-                                  transform: "translateY(-2px)",
-                                },
-                                transition: "all 0.3s ease",
-                              }}
-                            >
-                              <LinkedInIcon />
-                            </IconButton>
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            sx={{
+                              color: "#FFD580",
+                              border: "1px solid rgba(255, 213, 128, 0.3)",
+                              "&:hover": {
+                                color: "#FF9900",
+                                border: "1px solid rgba(255, 153, 0, 0.5)",
+                                backgroundColor: "rgba(255, 153, 0, 0.1)",
+                                transform: "translateY(-2px)",
+                              },
+                              transition: "all 0.3s ease",
+                            }}
+                          >
+                            <LinkedInIcon />
+                          </IconButton>
                           )}
                         </Box>
                       )}
+                      </Box>
                     </Box>
-                  </Box>
-                </CardContent>
-              </Card>
-            </Grid>
+                  </CardContent>
+                </Card>
+              </Grid>
           </Grid>
         </Container>
       </Box>
@@ -1108,7 +1108,7 @@ export default function AboutPage() {
                       )}
                     </CardContent>
                   </Card>
-                </Grid>
+          </Grid>
               ))}
             </Grid>
           )}

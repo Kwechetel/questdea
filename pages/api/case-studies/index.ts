@@ -4,6 +4,8 @@ import { authOptions } from "../auth/[...nextauth]";
 import { prisma } from "@/lib/prisma";
 import { Role } from "@prisma/client";
 import { z } from "zod";
+import { verifyPermission, verifyAdminAccess } from "@/lib/api-auth";
+import { hasPermission } from "@/lib/permissions";
 
 // Validation schema for case study
 const caseStudySchema = z.object({
@@ -20,21 +22,9 @@ const caseStudySchema = z.object({
   published: z.boolean().default(false),
 });
 
-// Helper function to verify admin access
+// Helper function to verify admin access (for backward compatibility)
 async function verifyAdmin(req: NextApiRequest, res: NextApiResponse) {
-  const session = await getServerSession(req, res, authOptions);
-
-  if (!session) {
-    res.status(401).json({ message: "Unauthorized" });
-    return null;
-  }
-
-  if (session.user.role !== Role.ADMIN) {
-    res.status(403).json({ message: "Forbidden - Admin access required" });
-    return null;
-  }
-
-  return session;
+  return verifyPermission(req, res, "canCreateCaseStudies");
 }
 
 // GET /api/case-studies - Get all case studies (public if published, admin sees all)
@@ -46,19 +36,20 @@ export default async function handler(
     try {
       const { published } = req.query;
       const session = await getServerSession(req, res, authOptions);
-      const isAdmin = session?.user?.role === Role.ADMIN;
+      const userRole = session?.user?.role as Role;
+      const canViewAll = userRole && hasPermission(userRole, "canViewCaseStudies");
 
       // Build where clause
       const where: any = {};
       
-      // If not admin, only show published
-      if (!isAdmin) {
+      // If user doesn't have view permission, only show published
+      if (!canViewAll) {
         where.published = true;
       } else if (published === "true") {
-        // Admin can filter by published status if needed
+        // Users with permission can filter by published status if needed
         where.published = true;
       }
-      // If admin and no published filter, show all (where = {})
+      // If user has permission and no published filter, show all (where = {})
 
       const caseStudies = await prisma.caseStudy.findMany({
         where,

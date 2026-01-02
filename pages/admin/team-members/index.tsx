@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useTransition } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
+import { hasPermission } from "@/lib/permissions";
 import {
   Container,
   Typography,
@@ -76,8 +77,8 @@ export default function AdminTeamMembersPage() {
       return;
     }
 
-    const isAdmin = String(session?.user?.role) === "ADMIN";
-    if (status === "authenticated" && !isAdmin) {
+    const userRole = session?.user?.role as any;
+    if (status === "authenticated" && !hasPermission(userRole, "canViewTeamMembers")) {
       window.location.href = "/admin-access";
       return;
     }
@@ -168,11 +169,11 @@ export default function AdminTeamMembersPage() {
     return null;
   }
 
-  const isAdmin = String(session?.user?.role) === "ADMIN";
-  if (!isAdmin) {
+  const userRole = session?.user?.role as any;
+  if (!hasPermission(userRole, "canViewTeamMembers")) {
     return (
       <Container maxWidth="lg" sx={{ py: 8 }}>
-        <Alert severity="error">Access denied. Admin role required.</Alert>
+        <Alert severity="error">Access denied. You don't have permission to view team members.</Alert>
       </Container>
     );
   }
